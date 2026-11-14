@@ -8,6 +8,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BackendStatus } from "@/features/health/backend-status";
+import { UserMenu } from "@/features/auth/user-menu";
 import { cn } from "@/lib/utils";
 import { navItems } from "./nav-items";
 
@@ -68,8 +69,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </SheetContent>
           </Sheet>
           <span className="font-semibold md:hidden">{appName}</span>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
             <BackendStatus />
+            <UserMenu />
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>

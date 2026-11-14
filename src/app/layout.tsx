@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AppShell } from "@/components/layout/app-shell";
 import { Providers } from "@/components/providers";
 
 const geistSans = Geist({
@@ -17,16 +16,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "DineFlow",
-  description: "Restaurant operations platform",
+  description: "Restaurant management and POS platform",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <Providers>
-          <AppShell>{children}</AppShell>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
