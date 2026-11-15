@@ -1,7 +1,8 @@
 # DineFlow frontend
 
-The DineFlow frontend is a Next.js application. Its header checks the backend
-health endpoint and displays whether the API is online.
+The DineFlow frontend is a Next.js application. It calls the Go API through
+Next.js route handlers: session tokens stay in `httpOnly` cookies, while
+authenticated API requests are proxied server-side.
 
 ## Local development
 
@@ -19,9 +20,11 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The header should show
-**Backend ok** while the API is running, and **Backend offline** after it stops.
-The navigation menu is available from the hamburger button on mobile widths.
+Copy `.env.example` to `.env.local` and set `BACKEND_URL` if the API is not at
+`http://localhost:8080`. Open [http://localhost:3000](http://localhost:3000);
+the app redirects to sign in when there is no active session. The header shows
+the backend health state and the signed-in user. The navigation menu is
+available from the hamburger button on mobile widths.
 
 ## Verification
 
@@ -37,7 +40,9 @@ npm run build
 Build the standalone production image from this directory:
 
 ```bash
-docker build --build-arg BACKEND_URL=http://backend:8080 -t dineflow-frontend .
+docker build -t dineflow-frontend .
 ```
 
-`BACKEND_URL` is used when Next.js resolves the `/api/v1` rewrite at build time.
+Set `BACKEND_URL` at runtime (for example, `http://backend:8080` in a Compose
+deployment). `REFRESH_TOKEN_TTL_SECONDS` should match the backend's
+`REFRESH_TOKEN_TTL`.
