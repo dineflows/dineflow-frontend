@@ -18,6 +18,8 @@ async function proxy(req: NextRequest, context: Context) {
   const headers = new Headers({ Accept: "application/json" });
   const contentType = req.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
+  const ifNoneMatch = req.headers.get("if-none-match");
+  if (ifNoneMatch) headers.set("If-None-Match", ifNoneMatch);
   const token = await getAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const ip = clientIp(req);
@@ -40,12 +42,16 @@ async function proxy(req: NextRequest, context: Context) {
     );
   }
 
-  return new Response(upstream.status === 204 ? null : upstream.body, {
+  const out = new Headers({
+    "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+  });
+  for (const name of ["cache-control", "etag"]) {
+    const value = upstream.headers.get(name);
+    if (value) out.set(name, value);
+  }
+  return new Response(upstream.status === 204 || upstream.status === 304 ? null : upstream.body, {
     status: upstream.status,
-    headers: {
-      "Cache-Control": "private, no-store",
-      "Content-Type": upstream.headers.get("content-type") ?? "application/json",
-    },
+    headers: out,
   });
 }
 
