@@ -7,8 +7,10 @@ import { Menu } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { BackendStatus } from "@/features/health/backend-status";
+import { BranchSelect } from "@/features/branches/branch-select";
+import { useCan } from "@/features/auth/can";
 import { UserMenu } from "@/features/auth/user-menu";
+import { BackendStatus } from "@/features/health/backend-status";
 import { cn } from "@/lib/utils";
 import { navItems } from "./nav-items";
 
@@ -16,22 +18,27 @@ const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "DineFlow";
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { can } = useCan();
+  const items = navItems.filter((item) => !item.anyOf || can(...item.anyOf));
   return (
     <nav className="flex flex-col gap-1">
-      {navItems.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          onClick={onNavigate}
-          className={cn(
-            "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent",
-            pathname === href && "bg-accent",
-          )}
-        >
-          <Icon className="size-4" />
-          {label}
-        </Link>
-      ))}
+      {items.map(({ href, label, icon: Icon }) => {
+        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent",
+              active && "bg-accent",
+            )}
+          >
+            <Icon className="size-4" />
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -70,6 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Sheet>
           <span className="font-semibold md:hidden">{appName}</span>
           <div className="ml-auto flex items-center gap-3">
+            <BranchSelect />
             <BackendStatus />
             <UserMenu />
           </div>
