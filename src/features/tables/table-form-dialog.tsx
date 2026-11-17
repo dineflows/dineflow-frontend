@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -31,24 +32,52 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   branchId: string;
-  table?: RestaurantTable | null; // present = edit mode
+  table?: RestaurantTable | null;
+};
+
+type FormValues = {
+  table_number: string;
+  capacity: string;
 };
 
 export function TableFormDialog({ open, onOpenChange, branchId, table }: Props) {
-  const queryClient = useQueryClient();
-  const [values, setValues] = useState({ table_number: "", capacity: "4" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const formKey = `${table?.id ?? "new"}-${open ? "open" : "closed"}`;
 
-  useEffect(() => {
-    if (open) {
-      setValues({ table_number: table?.table_number ?? "", capacity: String(table?.capacity ?? 4) });
-      setErrors({});
-    }
-  }, [open, table]);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        {open && (
+          <TableForm
+            key={formKey}
+            onOpenChange={onOpenChange}
+            branchId={branchId}
+            table={table}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TableForm({
+  onOpenChange,
+  branchId,
+  table,
+}: Omit<Props, "open">) {
+  const queryClient = useQueryClient();
+
+  const [values, setValues] = useState<FormValues>(() => ({
+    table_number: table?.table_number ?? "",
+    capacity: String(table?.capacity ?? 4),
+  }));
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const mutation = useMutation({
     mutationFn: (input: { table_number: string; capacity: number }) =>
-      table ? updateTable(table.id, input) : createTable({ branch_id: branchId, ...input }),
+      table
+        ? updateTable(table.id, input)
+        : createTable({ branch_id: branchId, ...input }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: tableKeys.all(branchId) });
       toast.success(table ? "Table updated" : "Table added");
@@ -61,55 +90,71 @@ export function TableFormDialog({ open, onOpenChange, branchId, table }: Props) 
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+
     const parsed = schema.safeParse(values);
+
     if (!parsed.success) {
       setErrors(zodFieldErrors(parsed.error));
       return;
     }
+
     setErrors({});
     mutation.mutate(parsed.data);
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{table ? "Edit table" : "Add table"}</DialogTitle>
-          <DialogDescription>Table numbers must be unique within the branch.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          {mutation.error instanceof ApiError && (
-            <Alert variant="destructive">
-              <AlertDescription>{mutation.error.message}</AlertDescription>
-            </Alert>
-          )}
-          <Field
-            id="table_number"
-            label="Table number"
-            value={values.table_number}
-            onChange={(e) => setValues((v) => ({ ...v, table_number: e.target.value }))}
-            error={errors.table_number}
-          />
-          <Field
-            id="capacity"
-            label="Seats"
-            type="number"
-            min={1}
-            max={100}
-            value={values.capacity}
-            onChange={(e) => setValues((v) => ({ ...v, capacity: e.target.value }))}
-            error={errors.capacity}
-          />
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving..." : "Save"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <DialogHeader>
+        <DialogTitle>{table ? "Edit table" : "Add table"}</DialogTitle>
+        <DialogDescription>
+          Table numbers must be unique within the branch.
+        </DialogDescription>
+      </DialogHeader>
+
+      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        {mutation.error instanceof ApiError && (
+          <Alert variant="destructive">
+            <AlertDescription>{mutation.error.message}</AlertDescription>
+          </Alert>
+        )}
+
+        <Field
+          id="table_number"
+          label="Table number"
+          value={values.table_number}
+          onChange={(e) =>
+            setValues((v) => ({ ...v, table_number: e.target.value }))
+          }
+          error={errors.table_number}
+        />
+
+        <Field
+          id="capacity"
+          label="Seats"
+          type="number"
+          min={1}
+          max={100}
+          value={values.capacity}
+          onChange={(e) =>
+            setValues((v) => ({ ...v, capacity: e.target.value }))
+          }
+          error={errors.capacity}
+        />
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? "Saving..." : "Save"}
+          </Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
