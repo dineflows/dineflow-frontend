@@ -17,3 +17,23 @@ export type MenuItem = {
   is_active: boolean;
   image_url: string | null;
 };
+
+export type Variant = {
+  id: string;
+  name: string;
+  price_delta: string;
+  is_default: boolean;
+  sort_order: number;
+  is_active: boolean;
+};
+
+export type AddOn = { id: string; name: string; price: string; is_active: boolean };
+
+export type ItemDetail = MenuItem & { variants: Variant[]; add_ons: AddOn[] };
+
+export type BranchSetting = {
+  menu_item_id: string;
+  branch_id: string;
+  is_available: boolean;
+  price_override: string | null;
+};

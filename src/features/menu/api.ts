@@ -1,10 +1,13 @@
 import { apiFetch } from "@/lib/api-client";
-import type { Category, MenuItem } from "@/types/menu";
+import type { AddOn, BranchSetting, Category, ItemDetail, MenuItem, Variant } from "@/types/menu";
 
 export const menuKeys = {
   all: ["menu"] as const,
   categories: ["menu", "categories"] as const,
   items: ["menu", "items"] as const,
+  addOns: ["menu", "add-ons"] as const,
+  item: (id: string) => ["menu", "item", id] as const,
+  branchSettings: (id: string) => ["menu", "branch-settings", id] as const,
 };
 
 const json = (body: unknown) => JSON.stringify(body);
@@ -39,3 +42,35 @@ export const uploadItemImage = (id: string, file: File) =>
     body: file,
   });
 export const deleteItemImage = (id: string) => apiFetch<void>(`/menu-items/${id}/image`, { method: "DELETE" });
+
+// ---- item options ----------------------------------------------------------
+
+export const getItemDetail = (id: string) => apiFetch<ItemDetail>(`/menu-items/${id}`);
+
+export type VariantPayload = { name: string; price_delta: string; is_default?: boolean };
+export const createVariant = (itemId: string, input: VariantPayload) =>
+  apiFetch<Variant>(`/menu-items/${itemId}/variants`, { method: "POST", body: json(input) });
+export const updateVariant = (itemId: string, variantId: string, patch: Partial<VariantPayload> & { is_active?: boolean }) =>
+  apiFetch<Variant>(`/menu-items/${itemId}/variants/${variantId}`, { method: "PATCH", body: json(patch) });
+export const deleteVariant = (itemId: string, variantId: string) =>
+  apiFetch<void>(`/menu-items/${itemId}/variants/${variantId}`, { method: "DELETE" });
+
+export const listAddOns = () => apiFetch<AddOn[]>("/add-ons");
+export const createAddOn = (input: { name: string; price: string }) =>
+  apiFetch<AddOn>("/add-ons", { method: "POST", body: json(input) });
+export const updateAddOn = (id: string, patch: { name?: string; price?: string; is_active?: boolean }) =>
+  apiFetch<AddOn>(`/add-ons/${id}`, { method: "PATCH", body: json(patch) });
+export const deleteAddOn = (id: string) => apiFetch<void>(`/add-ons/${id}`, { method: "DELETE" });
+export const setItemAddOns = (itemId: string, addOnIds: string[]) =>
+  apiFetch<ItemDetail>(`/menu-items/${itemId}/add-ons`, { method: "PUT", body: json({ add_on_ids: addOnIds }) });
+
+export const listBranchSettings = (itemId: string) =>
+  apiFetch<BranchSetting[]>(`/menu-items/${itemId}/branch-settings`);
+export const putBranchSetting = (
+  itemId: string,
+  branchId: string,
+  input: { is_available: boolean; price_override: string | null },
+) =>
+  apiFetch<BranchSetting>(`/menu-items/${itemId}/branch-settings/${branchId}`, { method: "PUT", body: json(input) });
+export const deleteBranchSetting = (itemId: string, branchId: string) =>
+  apiFetch<void>(`/menu-items/${itemId}/branch-settings/${branchId}`, { method: "DELETE" });

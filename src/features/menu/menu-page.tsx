@@ -28,6 +28,7 @@ import { deleteItem, listCategories, listItems, menuKeys } from "./api";
 import { CategoryPanel } from "./category-panel";
 import { ItemCard } from "./item-card";
 import { ItemDialog } from "./item-dialog";
+import { ItemOptionsSheet } from "./item-options-sheet";
 
 export function MenuPage() {
   const { can } = useCan();
@@ -43,6 +44,7 @@ export function MenuPage() {
   const [showInactive, setShowInactive] = useState(false);
   const [dialog, setDialog] = useState<{ open: boolean; item: MenuItem | null }>({ open: false, item: null });
   const [deleting, setDeleting] = useState<MenuItem | null>(null);
+  const [optionsItemId, setOptionsItemId] = useState<string | null>(null);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteItem(id),
@@ -60,6 +62,7 @@ export function MenuPage() {
   // Staff who can only view the menu do not see hidden categories.
   const categories = (categoriesQuery.data ?? []).filter((c) => canManage || c.is_active);
   const allItems = itemsQuery.data ?? [];
+  const optionsItem = allItems.find((i) => i.id === optionsItemId) ?? null;
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
   const counts = new Map<string, number>();
   for (const i of allItems) counts.set(i.category_id, (counts.get(i.category_id) ?? 0) + 1);
@@ -161,6 +164,7 @@ export function MenuPage() {
                     canManage={canManage}
                     onEdit={() => setDialog({ open: true, item })}
                     onDelete={() => setDeleting(item)}
+                    onOptions={() => setOptionsItemId(item.id)}
                   />
                 ))}
               </div>
@@ -176,6 +180,8 @@ export function MenuPage() {
         defaultCategoryId={activeCategory === "all" ? undefined : activeCategory}
         item={dialog.item}
       />
+
+      <ItemOptionsSheet item={optionsItem} onOpenChange={(open) => !open && setOptionsItemId(null)} />
 
       <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
