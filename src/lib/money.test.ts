@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, isValidMoney } from "./money";
+import { canonicalMoney, formatMoney, isValidMoney } from "./money";
 
 describe("isValidMoney", () => {
   it("accepts plain amounts", () => {
@@ -18,5 +18,13 @@ describe("formatMoney", () => {
   });
   it("falls back to the raw amount without a currency", () => {
     expect(formatMoney("950.50")).toBe("950.50");
+  });
+});
+
+describe("canonicalMoney", () => {
+  it("makes equal amounts comparable", () => {
+    expect(canonicalMoney("1100")).toBe(canonicalMoney("1100.00"));
+    expect(canonicalMoney(" 5.5 ")).toBe("5.50");
+    expect(canonicalMoney("abc")).toBe("abc");
   });
 });

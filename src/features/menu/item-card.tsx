@@ -21,11 +21,12 @@ type Props = {
   categoryName?: string;
   currency?: string;
   canManage: boolean;
+  onOptions?: () => void;
   onEdit: () => void;
   onDelete: () => void;
 };
 
-export function ItemCard({ item, categoryName, currency, canManage, onEdit, onDelete }: Props) {
+export function ItemCard({ item, categoryName, currency, canManage, onOptions, onEdit, onDelete }: Props) {
   return (
     <Card className={cn("overflow-hidden", !item.is_active && "opacity-60")}>
       <div className="flex aspect-video items-center justify-center bg-muted">
@@ -50,6 +51,7 @@ export function ItemCard({ item, categoryName, currency, canManage, onEdit, onDe
                 <MoreVertical className="size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                {onOptions && <DropdownMenuItem onSelect={onOptions}>Options</DropdownMenuItem>}
                 <DropdownMenuItem onSelect={onEdit}>Edit</DropdownMenuItem>
                 <DropdownMenuItem onSelect={onDelete} className="text-destructive">
                   Delete
