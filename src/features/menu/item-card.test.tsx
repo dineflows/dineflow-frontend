@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 
 import type { MenuItem } from "@/types/menu";
 import { ItemCard } from "./item-card";
@@ -22,6 +23,34 @@ describe("ItemCard", () => {
     expect(screen.queryByRole("button", { name: /Actions for/ })).not.toBeInTheDocument();
     rerender(<ItemCard item={item} canManage onEdit={noop} onDelete={noop} />);
     expect(screen.getByRole("button", { name: /Actions for/ })).toBeInTheDocument();
+  });
+
+  async function clickItemAction(action: "Options" | "Edit" | "Delete") {
+    const user = userEvent.setup();
+    const onOptions = vi.fn();
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    render(<ItemCard item={item} canManage onOptions={onOptions} onEdit={onEdit} onDelete={onDelete} />);
+
+    const trigger = screen.getByRole("button", { name: "Actions for Chicken Fried Rice" });
+    await user.click(trigger);
+    await user.click(await screen.findByRole("menuitem", { name: action }));
+    return { onOptions, onEdit, onDelete };
+  }
+
+  it("runs the options action when selected", async () => {
+    const { onOptions } = await clickItemAction("Options");
+    expect(onOptions).toHaveBeenCalledOnce();
+  });
+
+  it("runs the edit action when selected", async () => {
+    const { onEdit } = await clickItemAction("Edit");
+    expect(onEdit).toHaveBeenCalledOnce();
+  });
+
+  it("runs the delete action when selected", async () => {
+    const { onDelete } = await clickItemAction("Delete");
+    expect(onDelete).toHaveBeenCalledOnce();
   });
 
   it("marks inactive items", () => {

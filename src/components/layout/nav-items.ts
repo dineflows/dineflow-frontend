@@ -1,4 +1,4 @@
-import { Armchair, LayoutDashboard, type LucideIcon ,UtensilsCrossed } from "lucide-react";
+import { Armchair, LayoutDashboard, Users, UtensilsCrossed, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   href: string;
@@ -11,5 +11,6 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/tables", label: "Tables", icon: Armchair, anyOf: ["table.view", "table.manage"] },
-   { href: "/menu", label: "Menu", icon: UtensilsCrossed, anyOf: ["menu.view", "menu.manage"] },
+  { href: "/menu", label: "Menu", icon: UtensilsCrossed, anyOf: ["menu.view", "menu.manage"] },
+  { href: "/customers", label: "Customers", icon: Users, anyOf: ["customer.view", "customer.manage"] },
 ];
