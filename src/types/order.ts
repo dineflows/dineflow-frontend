@@ -91,3 +91,34 @@ export type OrderDetail = Omit<OrderSummary, "item_count"> & {
   balance: string;
   items: OrderItem[];
 };
+
+// ---- full order (detail endpoint) ----
+export type OrderItemFull = OrderItem & { voided_reason: string | null };
+
+export type OrderHistoryEntry = {
+  from_status: OrderStatus | null;
+  to_status: OrderStatus;
+  changed_by: string | null;
+  reason: string | null;
+  created_at: string;
+};
+
+export type OrderTaxLine = {
+  name: string;
+  rate_percent: string;
+  is_inclusive: boolean;
+  amount: string;
+};
+
+export type OrderDetailFull = Omit<OrderDetail, "items"> & {
+  items: OrderItemFull[];
+  notes: string | null;
+  customer_id: string | null;
+  delivery_address: Record<string, string | null> | null;
+  confirmed_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  tax_lines: OrderTaxLine[];
+  history: OrderHistoryEntry[];
+};
