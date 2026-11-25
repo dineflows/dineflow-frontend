@@ -128,3 +128,15 @@
     @apply font-sans;
   }
 }
+/* Printing a receipt: show only the receipt, with small page margins. */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  body > *:not(#receipt-print) {
+    display: none !important;
+  }
+  #receipt-print {
+    display: block !important;
+  }
+}
