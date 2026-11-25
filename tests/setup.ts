@@ -20,3 +20,12 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
+// crypto.randomUUID() is used for idempotency keys; make sure the test environment has it.
+if (typeof globalThis.crypto === "undefined" || typeof globalThis.crypto.randomUUID !== "function") {
+  let counter = 0;
+  const randomUUID = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, "0")}`;
+  Object.defineProperty(globalThis, "crypto", {
+    value: Object.assign(Object.create(globalThis.crypto ?? null), { randomUUID }),
+    configurable: true,
+  });
+}

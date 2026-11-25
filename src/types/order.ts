@@ -122,3 +122,46 @@ export type OrderDetailFull = Omit<OrderDetail, "items"> & {
   tax_lines: OrderTaxLine[];
   history: OrderHistoryEntry[];
 };
+
+// ---- payments and receipts ----
+export type PaymentMethod = "cash" | "card" | "bank_transfer";
+
+export type Payment = {
+  id: string;
+  method: PaymentMethod;
+  amount: string;
+  tendered: string | null;
+  change: string;
+  reference: string | null;
+  refunded: string;
+  created_by: string;
+  created_at: string;
+};
+
+export type Refund = {
+  id: string;
+  payment_id: string;
+  amount: string;
+  reason: string;
+  created_by: string;
+  created_at: string;
+};
+
+export type PaymentList = { payments: Payment[]; refunds: Refund[] };
+
+export type Receipt = {
+  business_name: string;
+  logo_url: string | null;
+  address: string | null;
+  phone: string | null;
+  branch_name: string;
+  timezone: string;
+  header: string | null;
+  footer: string | null;
+  paper_width: 58 | 80;
+  show_tax_breakdown: boolean;
+  order: OrderDetailFull;
+  payments: Payment[];
+  refunds: Refund[];
+  printed_at: string;
+};

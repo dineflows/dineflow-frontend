@@ -32,6 +32,7 @@ import {
   voidOrderItem,
 } from "./api";
 import { ReasonDialog } from "./reason-dialog";
+import { BillingSection } from "@/features/billing/billing-section";
 import {
   ORDER_STATUS_LABEL,
   ORDER_STATUS_STYLE,
@@ -329,7 +330,7 @@ export function OrderSheet({ orderId, onOpenChange }: Props) {
                 <Row label="Total" value={money(o.total)} bold />
               </dl>
 
-              {/* BILLING_SECTION */}
+              <BillingSection order={o} />
 
               <section className="space-y-2">
                 <h3 className="font-medium">History</h3>
