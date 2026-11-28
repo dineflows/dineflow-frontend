@@ -1,0 +1,81 @@
+# Manual: runs the Playwright tests against a full stack built from both repositories.
+# Needs a repository secret E2E_BACKEND_TOKEN: a fine-grained token with read access to the backend repo.
+name: E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: Backend branch to test against
+        default: develop
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: web
+
+      - uses: actions/checkout@v4
+        with:
+          repository: dineflows/dineflow-backend
+          ref: ${{ inputs.backend_ref }}
+          token: ${{ secrets.E2E_BACKEND_TOKEN }}
+          path: backend
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Start PostgreSQL, Redis and MinIO (built from source, like local development)
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          docker compose up -d --build postgres redis minio
+          sleep 20
+
+      - name: Migrate and start the API
+        working-directory: backend
+        run: |
+          set -a; . ./.env; set +a
+          go run ./cmd/migrate up
+          nohup go run ./cmd/api > ../api.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs localhost:8080/health/ready && break; sleep 2; done
+
+      - name: Build and start the web app
+        working-directory: web
+        env:
+          BACKEND_URL: http://localhost:8080
+          NEXT_PUBLIC_API_URL: /api/v1
+        run: |
+          npm ci
+          npm run build
+          nohup npm run start > ../web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs localhost:3000/login >/dev/null && break; sleep 2; done
+
+      - name: Run the tests
+        working-directory: web
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            web/playwright-report
+            web/test-results
+            api.log
+            web.log
+          if-no-files-found: ignore
