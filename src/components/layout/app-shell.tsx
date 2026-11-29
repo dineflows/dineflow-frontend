@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BranchSelect } from "@/features/branches/branch-select";
+import { LiveIndicator } from "@/features/live/live-indicator";
 import { useCan } from "@/features/auth/can";
 import { UserMenu } from "@/features/auth/user-menu";
 import { BackendStatus } from "@/features/health/backend-status";
@@ -45,6 +47,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <div className="flex min-h-screen">
@@ -77,8 +80,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Sheet>
           <span className="font-semibold md:hidden">{appName}</span>
           <div className="ml-auto flex items-center gap-3">
+            <LiveIndicator />
             <BranchSelect />
             <BackendStatus />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Toggle theme"
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            >
+              <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </Button>
             <UserMenu />
           </div>
         </header>
